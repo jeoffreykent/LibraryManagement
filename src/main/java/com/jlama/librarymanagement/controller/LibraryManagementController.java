@@ -8,10 +8,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.jlama.librarymanagement.entity.MBook;
 import com.jlama.librarymanagement.model.Book;
+import com.jlama.librarymanagement.model.BookDetails;
 import com.jlama.librarymanagement.model.BookDetailsResponse;
 import com.jlama.librarymanagement.model.BookResponse;
+import com.jlama.librarymanagement.model.Response;
 import com.jlama.librarymanagement.service.BookService;
 
 @RestController
@@ -42,11 +43,19 @@ public class LibraryManagementController {
 		return ResponseEntity.ok(books);
 	}
 	
-	//Input library staff details endpoint
+	@PostMapping("/createbook")
+	public ResponseEntity<Response> createBook(@RequestBody Book book) {
+		
+		Response response = bookService.createBook(book);
+		return ResponseEntity.ok(response);
+	}
 	
-	//Input book loan details endpoint
-	
-	//Input book return details endpoint
+	@PostMapping("/createbookdetails")
+	public ResponseEntity<Response> createBookDetails(@RequestBody List<BookDetails> bookDetails) {
+		
+		Response response = bookService.createBookDetails(bookDetails);
+		return ResponseEntity.ok(response);
+	}
 	
 	
 }
