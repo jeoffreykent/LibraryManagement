@@ -19,6 +19,7 @@ import com.jlama.librarymanagement.entity.MBookDetails;
 import com.jlama.librarymanagement.model.Book;
 import com.jlama.librarymanagement.model.BookDetailsResponse;
 import com.jlama.librarymanagement.model.BookResponse;
+import com.jlama.librarymanagement.model.Response;
 import com.jlama.librarymanagement.repository.MBookRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -88,6 +89,30 @@ public class BookServiceTest {
 		book.setBookId(1);
 		
 		List<BookDetailsResponse> response = bookService.getBookDetails(book);
+		
+		assertNotNull(response);
+	}
+	
+	@Test
+	void testAddBook() {
+		MBook mBook = new MBook();
+		mBook.setId(1);
+		mBook.setBookName("The Alchemist");
+		mBook.setAuthor("Paulo Coelho");
+		mBook.setNumberOfCopy(2);
+		mBook.setDescription("A novel about a shepherd's journey to find treasure.");
+		mBook.setGenre(1);
+		
+		when(bookRepository.save(any(MBook.class))).thenReturn(mBook);
+		
+		Book book = new Book();
+		book.setBookName("The Alchemist");
+		book.setAuthor("Paulo Coelho");
+		book.setNumberOfCopy(2);
+		book.setDescription("A novel about a shepherd's journey to find treasure.");
+		book.setGenre(1);
+		
+		Response response = bookService.createBook(book);
 		
 		assertNotNull(response);
 	}

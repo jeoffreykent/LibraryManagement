@@ -7,10 +7,16 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.jlama.librarymanagement.constant.Message;
+import com.jlama.librarymanagement.constant.ResponseStatus;
 import com.jlama.librarymanagement.entity.MBook;
+import com.jlama.librarymanagement.entity.MBookDetails;
 import com.jlama.librarymanagement.model.Book;
+import com.jlama.librarymanagement.model.BookDetails;
 import com.jlama.librarymanagement.model.BookDetailsResponse;
 import com.jlama.librarymanagement.model.BookResponse;
+import com.jlama.librarymanagement.model.Response;
+import com.jlama.librarymanagement.repository.MBookDetailsRepository;
 import com.jlama.librarymanagement.repository.MBookRepository;
 import com.jlama.librarymanagement.util.JpaUtil;
 
@@ -21,15 +27,50 @@ public class BookService {
 	
 	private MBookRepository bookRepository;
 	
+	private MBookDetailsRepository bookDetailsRepository;
+	
 	public BookService(MBookRepository bookRepository) {
 		this.bookRepository = bookRepository;
 	}
 	
-	public void addBook(Book book) {
-		// logic to add a new book record
-		/*
-		 * MBook mBook = new MBook(book); mBook = bookRepository.save(mBook);
-		 */
+	public BookService(MBookDetailsRepository bookDetailsRepository) {
+		this.bookDetailsRepository = bookDetailsRepository;
+	}
+	
+	public Response createBook(Book book) {
+		MBook entity = new MBook();
+		BeanUtils.copyProperties(book, entity);
+		bookRepository.save(entity);
+		
+		Response response = new Response(Message.CREATE_BOOK_SUCCESS.getValue(), 
+				ResponseStatus.SUCCESS.getValue(), 
+				ResponseStatus.SUCCESS.getCode(), 
+				null);
+		
+		return response;
+	}
+	
+	public Response createBookDetails(List<BookDetails> bookDetails) {
+		List<MBookDetails> entities = bookDetails.stream()
+				.map(details -> {
+					MBookDetails entity = new MBookDetails();
+					BeanUtils.copyProperties(details, entity);
+					return entity;
+				})
+				.toList();
+		
+		bookDetailsRepository.saveAll(entities);
+		
+		Response response = new Response(Message.CREATE_BOOK_SUCCESS.getValue(), 
+				ResponseStatus.SUCCESS.getValue(), 
+				ResponseStatus.SUCCESS.getCode(), 
+				null);
+		
+		return response;
+	}
+	
+	public void deleteBook(int bookId) {
+		bookRepository.deleteById(bookId);
 	}
 	
 	@Transactional
@@ -45,6 +86,7 @@ public class BookService {
 		
 	}
 	
+	// retrieve book records
 	public List<BookResponse> getBooks(Book book) {
 		
 		Specification<MBook> spec = (root, query, cb) -> cb.conjunction();
@@ -78,6 +120,8 @@ public class BookService {
 		return bookResponses;
 	}
 	
+	
+	//retrieve book detail records
 	public List<BookDetailsResponse> getBookDetails(Book book) {
 		Specification<MBook> spec = (root, query, cb) -> cb.conjunction();
 		
